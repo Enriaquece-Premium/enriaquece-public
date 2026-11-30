@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   importar:
-    if: ${ inputs.confirmacao == 'REVISAR' && github.ref == 'refs/heads/main' }
+    if: ${{ inputs.confirmacao == 'REVISAR' && github.ref == 'refs/heads/main' }}
     environment: media-import
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -29,11 +29,11 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq -y install lftp
       - name: Baixar somente imagens de produto do HostGator por FTPS/TLS
         env:
-          HOST: ${ secrets.DEPLOY_FTP_HOST }
-          USERNAME: ${ secrets.DEPLOY_FTP_USER }
-          LFTP_PASSWORD: ${ secrets.DEPLOY_FTP_PASSWORD }
-          REMOTE_DIR: ${ vars.DEPLOY_REMOTE_DIR }
-          PORT: ${ vars.DEPLOY_FTP_PORT }
+          HOST: ${{ secrets.DEPLOY_FTP_HOST }}
+          USERNAME: ${{ secrets.DEPLOY_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.DEPLOY_FTP_PASSWORD }}
+          REMOTE_DIR: ${{ vars.DEPLOY_REMOTE_DIR }}
+          PORT: ${{ vars.DEPLOY_FTP_PORT }}
         shell: bash
         run: |
           set -euo pipefail
@@ -64,7 +64,7 @@ jobs:
         run: python scripts/otimizar-midias.py "$RUNNER_TEMP/fontes"
       - name: Enviar somente para branch de revisão
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
