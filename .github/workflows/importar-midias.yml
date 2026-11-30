@@ -45,7 +45,7 @@ jobs:
           [[ "$REMOTE_DIR" =~ ^[a-zA-Z0-9_./-]+$ && "$REMOTE_DIR" != / && "$REMOTE_DIR" != . && "$REMOTE_DIR" != .. && "$REMOTE_DIR" != *..* ]] || exit 1
           PORT="${PORT:-21}"
           [[ "$PORT" =~ ^[0-9]+$ ]] || exit 1
-          mkdir -p "$RUNNER_TEMP/fontes/media" "$RUNNER_TEMP/fontes/official-packages"
+          mkdir -p "$RUNNER_TEMP/fontes/media" "$RUNNER_TEMP/fontes/official-packages" "$RUNNER_TEMP/fontes/brand" "$RUNNER_TEMP/fontes/heroes"
           lftp --env-password -u "$USERNAME" -p "$PORT" "ftp://$HOST" <<EOF
           set cmd:fail-exit yes
           set net:max-retries 2
@@ -58,6 +58,8 @@ jobs:
           cd "$REMOTE_DIR"
           mirror --no-perms --verbose uploads/media "$RUNNER_TEMP/fontes/media"
           mirror --no-perms --verbose uploads/official-packages "$RUNNER_TEMP/fontes/official-packages"
+          mirror --no-perms --verbose assets/img/brand "$RUNNER_TEMP/fontes/brand"
+          mirror --no-perms --verbose assets/img/heroes "$RUNNER_TEMP/fontes/heroes"
           bye
           EOF
       - name: Otimizar imagens, remover EXIF e gerar manifesto
@@ -72,7 +74,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add assets/catalogo assets/pacotes MANIFESTO-MIDIAS.csv
+          git add assets/catalogo assets/pacotes assets/img/brand assets/img/heroes MANIFESTO-MIDIAS.csv
           if git diff --cached --quiet; then
             echo "Nenhuma mudança em imagens"; exit 0
           fi
